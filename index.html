@@ -379,6 +379,16 @@
             WorshipPrograms: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=774984222&single=true&output=csv',
             Leadership: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=2020716985&single=true&output=csv'
         };
+        const PAGE_REFRESH_TOKEN = Date.now().toString(36);
+
+        function appendRefreshToken(url) {
+            if (!/^https?:\/\//i.test(url)) return url;
+            const hashIndex = url.indexOf('#');
+            const path = hashIndex === -1 ? url : url.slice(0, hashIndex);
+            const hash = hashIndex === -1 ? '' : url.slice(hashIndex);
+            const separator = path.includes('?') ? '&' : '?';
+            return `${path}${separator}_refresh=${PAGE_REFRESH_TOKEN}${hash}`;
+        }
 
         // --- Neutral placeholder if image_url and SiteConfig category fallbacks all fail ---
         const NEUTRAL_PLACEHOLDER = 'https://placehold.co/800x500/F0E9DE/2D2A26?text=Myitta+Presbyterian+Church';
@@ -617,17 +627,18 @@
         }
 
         function resolveImageUrl(item) {
-            return (item.image_url && item.image_url.trim()) ? item.image_url.trim() : getCategoryFallback(item.category);
+            const imageUrl = (item.image_url && item.image_url.trim()) ? item.image_url.trim() : getCategoryFallback(item.category);
+            return appendRefreshToken(imageUrl);
         }
 
         function handleImgError(imgEl, category) {
-            const fallback = getCategoryFallback(category);
+            const fallback = appendRefreshToken(getCategoryFallback(category));
             if (!imgEl.dataset.triedFallback && imgEl.src !== fallback) {
                 imgEl.dataset.triedFallback = 'true';
                 imgEl.src = fallback;
             } else {
                 imgEl.onerror = null;
-                imgEl.src = NEUTRAL_PLACEHOLDER;
+                imgEl.src = appendRefreshToken(NEUTRAL_PLACEHOLDER);
             }
         }
 
@@ -719,7 +730,7 @@
         async function fetchSheetCsv(url) {
             if (!url) return null;
             try {
-                const res = await fetch(url, { cache: 'no-store' });
+                const res = await fetch(appendRefreshToken(url), { cache: 'no-store' });
                 if (!res.ok) return null;
                 const text = await res.text();
                 const parsed = parseCsvText(text);
