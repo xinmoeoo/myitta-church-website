@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="mm" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Myitta Presbyterian Church — မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Lora & Noto Sans Myanmar for crisp MM/EN typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans Myanmar', 'Inter', 'sans-serif'],
+                        serif: ['Lora', 'Noto Sans Myanmar', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        sand: '#F0E9DE',
+                        terracotta: {
+                            DEFAULT: '#B85C38',
+                            dark: '#964728',
+                            light: '#E3B29E'
+                        },
+                        sage: {
+                            DEFAULT: '#5F7161',
+                            light: '#E6ECE6',
+                            dark: '#445245'
+                        },
+                        charcoal: '#2D2A26'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth modal transition & scrollbar hiding */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .modal-enter { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        /* Myanmar Typography Polish: Prevent diacritic & stacked consonant overlap */
+        html[lang="mm"] body {
+            font-family: 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.6;
+            letter-spacing: 0.01em;
+        }
+        html[lang="mm"] h1,
+        html[lang="mm"] h2,
+        html[lang="mm"] h3 {
+            line-height: 1.6 !important;
+        }
+        html[lang="mm"] .mm-hero-title {
+            line-height: 1.6 !important;
+            padding-top: 0.15em;
+            padding-bottom: 0.15em;
+        }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-terracotta/20 selection:text-terracotta-dark">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2.5 bg-charcoal text-white px-5 py-3 rounded-full shadow-xl text-sm font-medium transition-all duration-300">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- Sticky Mobile-First Navigation -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sand">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <a href="#home" class="flex items-center gap-2 group flex-1 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm group-hover:bg-terracotta-dark transition shrink-0">
+                    <i data-lucide="heart-handshake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <span class="font-serif font-bold text-xs sm:text-base tracking-tight text-charcoal block leading-tight truncate" data-i18n="churchName">မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်</span>
+                    <span class="text-[10px] sm:text-[11px] text-charcoal/60 font-medium tracking-wide uppercase block truncate" data-i18n="churchTagline">မေတ္တာဖြင့် အစေခံခြင်း</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-charcoal/80">
+                <a href="#about" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navAbout">အသင်းတော်အကြောင်း</a>
+                <a href="#worship-pdf" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navWorship">ဝတ်ပြုအစီအစဉ်</a>
+                <a href="#upcoming" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navUpcoming">လာမည့်အစီအစဉ်</a>
+                <a href="#leaders" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navLeaders">အသင်းတော်လူကြီးများ</a>
+                <a href="#gallery" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navGallery">မှတ်တမ်းများ</a>
+                <a href="#contact" class="hover:text-terracotta transition whitespace-nowrap" data-i18n="navContact">ဆက်သွယ်ရန်</a>
+            </nav>
+
+            <!-- Language Switcher (MM | EN) & Mobile Menu (Always visible on mobile) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-none">
+                <div class="flex items-center bg-sand/90 px-1.5 sm:px-2 py-1 rounded-full border border-sand text-[11px] sm:text-xs font-bold whitespace-nowrap" role="group" aria-label="Language Switcher">
+                    <button id="lang-mm" onclick="setLanguage('mm')" class="lang-btn px-2 py-0.5 rounded-full transition bg-terracotta text-white shadow-sm">
+                        MM
+                    </button>
+                    <span class="mx-0.5 sm:mx-1 text-charcoal/30">|</span>
+                    <button id="lang-en" onclick="setLanguage('en')" class="lang-btn px-2 py-0.5 rounded-full transition text-charcoal/70 hover:text-charcoal">
+                        EN
+                    </button>
+                </div>
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl bg-sand/70 text-charcoal hover:bg-sand transition shrink-0">
+                    <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cream border-t border-sand px-4 py-3 space-y-1 shadow-lg">
+            <a href="#about" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navAbout">အသင်းတော်အကြောင်း</a>
+            <a href="#worship-pdf" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navWorship">ဝတ်ပြုအစီအစဉ် (PDF)</a>
+            <a href="#upcoming" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navUpcoming">လာမည့်အစီအစဉ်များ</a>
+            <a href="#leaders" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navLeaders">အသင်းတော်အမှုဆောင်များ</a>
+            <a href="#gallery" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navGallery">ပြီးခဲ့သည့်မှတ်တမ်းများ</a>
+            <a href="#contact" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-sand/60 transition mobile-link" data-i18n="navContact">တည်နေရာနှင့် ဆက်သွယ်ရန်</a>
+        </div>
+    </header>
+
+    <!-- 1. Hero Banner Section -->
+    <section id="home" class="relative overflow-hidden bg-charcoal text-white">
+        <img 
+            src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1600&q=80" 
+            alt="Myitta Presbyterian Church Worship" 
+            onerror="this.src='https://placehold.co/1200x800/2D2A26/FAF7F2?text=Myitta+Presbyterian+Church'"
+            class="absolute inset-0 w-full h-full object-cover opacity-45"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/55 to-transparent"></div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-16 sm:pt-24 sm:pb-24">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium mb-5">
+                    <i data-lucide="sun" class="w-4 h-4 text-amber-300"></i>
+                    <span data-i18n="sundayServiceBadge">တနင်္ဂနွေ ဝတ်ပြုအစီအစဉ် - နံနက် ၉:၃၀ နာရီ</span>
+                </div>
+                <h1 class="mm-hero-title font-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.6] tracking-normal mb-5">
+                    <span class="block mb-2" data-i18n="welcomePrefix">ကြိုဆိုပါတယ် —</span>
+                    <span class="text-terracotta-light block" data-i18n="churchName">မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်</span>
+                </h1>
+                <!-- Dynamic Motto (Controlled via Google Sheet) -->
+                <p id="hero-motto" class="text-white/90 text-base sm:text-lg leading-[1.85] mb-8 max-w-xl">
+                    မေတ္တာ၊ ယုံကြည်ခြင်းနှင့် လူမှုအသိုင်းအဝိုင်းအစေခံခြင်းတွင် အခြေပြုသော နွေးထွေးကြိုဆိုသည့် ခရစ်တော်၏ မိသားစုဖြစ်ပါသည်။
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#upcoming" class="inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-semibold px-6 py-3.5 rounded-2xl shadow-lg transition w-full sm:w-auto">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span data-i18n="viewActivitiesBtn">အစီအစဉ်များ ကြည့်ရန်</span>
+                    </a>
+                    <a href="#worship-pdf" class="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold px-6 py-3.5 rounded-2xl border border-white/20 transition w-full sm:w-auto">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span data-i18n="worshipPdfBtn">အပတ်စဉ် ဝတ်ပြုအစီအစဉ် (PDF)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weekly Worship Program (Weekly PDF List - Admin Controlled via Google Sheet) -->
+    <section id="worship-pdf" class="max-w-5xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+        <div class="bg-white rounded-3xl shadow-md border border-sand p-6 sm:p-8">
+            <div class="mb-5">
+                <span class="inline-flex items-center gap-1.5 bg-sage-light text-sage-dark text-xs font-bold px-3 py-1 rounded-full mb-2">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="worshipBadge">အပတ်စဉ် ဝတ်ပြုအစီအစဉ်</span>
+                </span>
+                <h2 class="font-serif text-2xl font-bold text-charcoal" data-i18n="worshipTitle">Weekly Worship Program (PDF)</h2>
+                <p class="text-sm text-charcoal/70 mt-1" data-i18n="worshipSubtitle">အပတ်စဉ် ဝတ်ပြုအစီအစဉ် PDF ဖိုင်များကို ဤနေရာတွင် ကြည့်ရှု/ဒေါင်းလုဒ် လုပ်နိုင်ပါသည်။</p>
+            </div>
+
+            <!-- Dynamic Weekly PDF Programs List (from WorshipPrograms Sheet) -->
+            <div id="worship-programs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section (Brief History - Dynamic via SiteConfig Sheet) -->
+    <section id="about" class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-2">
+        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-sm">
+            <span class="inline-flex items-center gap-1.5 bg-terracotta/10 text-terracotta-dark text-xs font-bold px-3 py-1 rounded-full mb-3">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span data-i18n="aboutBadge">ကျွန်ုပ်တို့အကြောင်း</span>
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mb-3" data-i18n="aboutTitle">မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော် သမိုင်းအကျဉ်း</h2>
+            <p id="about-history-text" class="text-sm sm:text-base text-charcoal/80 leading-relaxed whitespace-pre-line">
+                မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်သည် ရန်ကုန်မြို့၊ အင်းစိန်မြို့နယ်၊ စော်ဘွားကြီးကုန်းရပ်ကွက်တွင် ဘုရားသခင်၏ ကျေးဇူးတော်နှင့် မေတ္တာကို အခြေခံ၍ ဝတ်ပြုခြင်း၊ မိတ်သဟာယဖွဲ့ခြင်းနှင့် လူမှုအသိုင်းအဝိုင်းအစေခံခြင်းတို့ကို စဉ်ဆက်မပြတ် လုပ်ဆောင်လျက်ရှိသော အသင်းတော်ဖြစ်ပါသည်။
+            </p>
+        </div>
+    </section>
+
+    <!-- Event Schedules Section (Dynamic from Schedules Sheet) -->
+    <section id="schedules" class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-2">
+        <div class="mb-5">
+            <span class="text-sage text-xs font-bold uppercase tracking-wider" data-i18n="scheduleTag">အချိန်ဇယား</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-1" data-i18n="scheduleTitle">ဝတ်ပြုအစီအစဉ် အချိန်ဇယား</h2>
+        </div>
+        <div id="schedules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated dynamically from Schedules Sheet -->
+        </div>
+    </section>
+
+    <!-- 2. Upcoming Activities Feed -->
+    <section id="upcoming" class="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+                <span class="text-terracotta text-xs font-bold uppercase tracking-wider" data-i18n="getInvolved">ပါဝင်ဆက်ကပ်ရန်</span>
+                <h2 class="font-serif text-3xl font-bold text-charcoal mt-1" data-i18n="upcomingTitle">လာမည့် အစီအစဉ်များ</h2>
+                <p class="text-charcoal/70 text-sm mt-1" data-i18n="upcomingSubtitle">အသေးစိတ်အချက်အလက်များနှင့် အစီအစဉ်အချိန်ဇယားကို ကြည့်ရှုရန် ကတ်ကို နှိပ်ပါ။</p>
+            </div>
+            <!-- Mobile-friendly horizontal filter pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+                <button data-filter="All" class="filter-btn active bg-charcoal text-white px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition" data-i18n="catAll">အားလုံး</button>
+                <button data-filter="Worship" class="filter-btn bg-white border border-sand text-charcoal/80 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap hover:border-terracotta transition" data-i18n="catWorship">ဝတ်ပြုခြင်း</button>
+                <button data-filter="Youth" class="filter-btn bg-white border border-sand text-charcoal/80 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap hover:border-terracotta transition" data-i18n="catYouth">လူငယ်</button>
+                <button data-filter="Outreach" class="filter-btn bg-white border border-sand text-charcoal/80 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap hover:border-terracotta transition" data-i18n="catOutreach">သာသနာပြု</button>
+                <button data-filter="Fellowship" class="filter-btn bg-white border border-sand text-charcoal/80 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap hover:border-terracotta transition" data-i18n="catFellowship">မိတ်သဟာယ</button>
+            </div>
+        </div>
+
+        <!-- Upcoming Events Grid -->
+        <div id="upcoming-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically from Google Sheet / Default Data -->
+        </div>
+    </section>
+
+    <!-- Church Leadership & Members Directory (Dynamic from Google Sheet) -->
+    <section id="leaders" class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+        <div class="mb-7">
+            <span class="text-terracotta text-xs font-bold uppercase tracking-wider" data-i18n="leadersTag">အသင်းတော် အမှုဆောင်များ</span>
+            <h2 class="font-serif text-3xl font-bold text-charcoal mt-1" data-i18n="leadersTitle">Church Leadership & Team</h2>
+            <p class="text-charcoal/70 text-sm mt-1" data-i18n="leadersSubtitle">Google Sheet မှတစ်ဆင့် မြန်မာ/အင်္ဂလိပ် နှစ်ဘာသာဖြင့် အလွယ်တကူ ပြင်ဆင်နိုင်ပါသည်။</p>
+        </div>
+        <div id="leaders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- 3. Past Activities Gallery -->
+    <section id="gallery" class="bg-sand/50 py-14 mt-4 border-y border-sand">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="mb-7">
+                <span class="text-sage text-xs font-bold uppercase tracking-wider" data-i18n="galleryTag">အမှတ်တရများနှင့် သက်သေခံချက်</span>
+                <h2 class="font-serif text-3xl font-bold text-charcoal mt-1" data-i18n="galleryTitle">ပြီးခဲ့သည့် အစီအစဉ် မှတ်တမ်းများ</h2>
+                <p class="text-charcoal/70 text-sm mt-1" data-i18n="gallerySubtitle">မကြာသေးမီက အသင်းတော်မိသားစုမှ လုပ်ဆောင်ခဲ့သည့် လှုပ်ရှားမှုများ။</p>
+            </div>
+
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Populated dynamically from Google Sheet / Default Data -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. About & Contact Footer -->
+    <footer id="contact" class="bg-charcoal text-white pt-14 pb-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+                <!-- About -->
+                <div>
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-serif font-bold text-lg leading-snug" data-i18n="churchName">မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်</span>
+                    </div>
+                    <p class="text-white/70 text-sm leading-relaxed mb-4" data-i18n="footerAbout">
+                        ရန်ကုန်မြို့၊ အင်းစိန်မြို့နယ်တွင် ဝတ်ပြုခြင်း၊ မိတ်သဟာယဖွဲ့ခြင်းနှင့် မေတ္တာဖြင့် အစေခံခြင်းတို့ကို လုပ်ဆောင်နေသော အသင်းတော်ဖြစ်ပါသည်။
+                    </p>
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=16.90222637942389,96.11440137619643" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                        <i data-lucide="map" class="w-4 h-4 text-terracotta-light"></i>
+                        <span data-i18n="openMapBtn">Google Maps တွင် ကြည့်ရန်</span>
+                    </a>
+                </div>
+
+                <!-- Service Schedule -->
+                <div>
+                    <h3 class="font-serif text-lg font-semibold mb-4 text-white" data-i18n="scheduleTitle">ဝတ်ပြုအစီအစဉ် အချိန်ဇယား</h3>
+                    <ul id="footer-schedules-list" class="space-y-3 text-sm text-white/75">
+                        <!-- Populated dynamically from Schedules Sheet -->
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h3 class="font-serif text-lg font-semibold mb-4 text-white" data-i18n="contactTitle">တည်နေရာနှင့် ဆက်သွယ်ရန်</h3>
+                    <ul class="space-y-3.5 text-sm text-white/75">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-terracotta-light shrink-0 mt-1"></i>
+                            <span id="footer-address" data-i18n="address">အမှတ် ၄/၂၅၊ မြကန်သာကျောင်းလမ်း၊ စော်ဘွားကြီးကုန်းရပ်ကွက်၊ အင်းစိန်မြို့နယ်၊ ရန်ကုန်။</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-terracotta-light shrink-0 mt-1"></i>
+                            <div id="footer-phones" class="flex flex-col gap-1">
+                                <a href="tel:09420015393" class="hover:text-white transition">09420015393</a>
+                                <a href="tel:09975392250" class="hover:text-white transition">09975392250</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50">
+                <p>&copy; 2026 <span data-i18n="churchName">မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 4. Event Detail Modal -->
+    <div id="event-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-charcoal/60 backdrop-blur-sm p-0 sm:p-4" onclick="handleModalBackdrop(event)">
+        <div class="bg-white w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl modal-enter relative">
+            <!-- Modal Image Header -->
+            <div class="relative h-56 sm:h-64 w-full bg-charcoal">
+                <img id="modal-img" src="" alt="Event Cover" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x500/5F7161/FFFFFF?text=Myitta+Church+Event'">
+                <button onclick="closeEventModal()" aria-label="Close modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-charcoal/60 text-white hover:bg-charcoal flex items-center justify-center backdrop-blur-sm transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <span id="modal-category" class="absolute bottom-4 left-4 bg-white/95 text-charcoal text-xs font-bold px-3 py-1 rounded-full shadow-sm"></span>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <h3 id="modal-title" class="font-serif text-2xl font-bold text-charcoal leading-snug mb-3"></h3>
+                
+                <div class="space-y-2 text-sm text-charcoal/80 bg-cream p-4 rounded-2xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-terracotta shrink-0"></i>
+                        <span id="modal-date" class="font-medium"></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-sage shrink-0"></i>
+                        <span id="modal-location"></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="user" class="w-4 h-4 text-charcoal/60 shrink-0"></i>
+                        <span id="modal-organizer"></span>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-charcoal/50 mb-2">About This Activity</h4>
+                    <p id="modal-description" class="text-sm text-charcoal/80 leading-relaxed"></p>
+                </div>
+
+                <div id="modal-schedule-container" class="mb-6">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-charcoal/50 mb-2">Event Schedule</h4>
+                    <ul id="modal-schedule" class="space-y-2 text-sm"></ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-sand">
+                    <a id="modal-contact-btn" href="tel:+959421004567" class="flex-1 inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-semibold py-3.5 px-4 rounded-xl text-sm transition">
+                        <i data-lucide="phone" class="w-4 h-4"></i> Contact Organizer
+                    </a>
+                    <button id="modal-share-btn" class="flex-1 inline-flex items-center justify-center gap-2 bg-sand hover:bg-sand/80 text-charcoal font-semibold py-3.5 px-4 rounded-xl text-sm transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i> Share Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           5 GOOGLE SHEET CSV URL CONSTANTS
+           Replace each empty string with your published Google Sheet CSV URL.
+           If left blank, the app gracefully uses the built-in fallback data.
+        ===================================================================== */
+        const SHEET_URLS = {
+            SiteConfig: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=0&single=true&output=csv',
+            Schedules: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=1230515715&single=true&output=csv',
+            Activities: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=1825738865&single=true&output=csv',
+            WorshipPrograms: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=774984222&single=true&output=csv',
+            Leadership: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_LNL7QN42MqzLhhWgMqq5_21IRK7gAUScNJAq0jroCaHNiziALpHD-KEmCRh2N0Tz8NT7PV0q8snu/pub?gid=2020716985&single=true&output=csv'
+        };
+
+        // --- Neutral placeholder if image_url and SiteConfig category fallbacks all fail ---
+        const NEUTRAL_PLACEHOLDER = 'https://placehold.co/800x500/F0E9DE/2D2A26?text=Myitta+Presbyterian+Church';
+
+        // --- SiteConfig Fallback Defaults (also drives category image fallbacks) ---
+        let siteConfig = {
+            church_name: {
+                mm: 'မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်',
+                en: 'Myitta Presbyterian Church'
+            },
+            moto: {
+                mm: 'မေတ္တာ၊ ယုံကြည်ခြင်းနှင့် လူမှုအသိုင်းအဝိုင်းအစေခံခြင်းတွင် အခြေပြုသော နွေးထွေးကြိုဆိုသည့် ခရစ်တော်၏ မိသားစုဖြစ်ပါသည်။',
+                en: 'A warm, welcoming family rooted in love ("Myitta"), faith, and community service.'
+            },
+            about_history: {
+                mm: 'မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်သည် ရန်ကုန်မြို့၊ အင်းစိန်မြို့နယ်၊ စော်ဘွားကြီးကုန်းရပ်ကွက်တွင် ဘုရားသခင်၏ ကျေးဇူးတော်နှင့် မေတ္တာကို အခြေခံ၍ ဝတ်ပြုခြင်း၊ မိတ်သဟာယဖွဲ့ခြင်းနှင့် လူမှုအသိုင်းအဝိုင်းအစေခံခြင်းတို့ကို စဉ်ဆက်မပြတ် လုပ်ဆောင်လျက်ရှိသော အသင်းတော်ဖြစ်ပါသည်။',
+                en: 'Myitta Presbyterian Church is a faith community in Saw Bwar Gyikone Ward, Insein Township, Yangon, dedicated to worship, fellowship, and loving service rooted in God’s grace.'
+            },
+            address: {
+                mm: 'အမှတ် ၄/၂၅၊ မြကန်သာကျောင်းလမ်း၊ စော်ဘွားကြီးကုန်းရပ်ကွက်၊ အင်းစိန်မြို့နယ်၊ ရန်ကုန်။',
+                en: 'No.4/25, Mya Kan Thar Kyaung Street, Saw Bwar Gyikone ward, Insein tsp, Yangon.'
+            },
+            phone: '09420015393, 09975392250',
+            img_worship: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80',
+            img_youth: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80',
+            img_outreach: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=80'
+        };
+
+        // --- Current Language (Default: Myanmar 'mm') ---
+        let currentLang = 'mm';
+
+        // --- UI Translations (MM & EN) ---
+        const translations = {
+            mm: {
+                churchName: 'မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော်',
+                churchTagline: 'မေတ္တာဖြင့် အစေခံခြင်း',
+                navAbout: 'အသင်းတော်အကြောင်း',
+                navWorship: 'ဝတ်ပြုအစီအစဉ်',
+                navUpcoming: 'လာမည့်အစီအစဉ်',
+                navLeaders: 'အသင်းတော်အမှုဆောင်',
+                navGallery: 'မှတ်တမ်းများ',
+                navContact: 'ဆက်သွယ်ရန်',
+                aboutBadge: 'ကျွန်ုပ်တို့အကြောင်း',
+                aboutTitle: 'မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော် သမိုင်းအကျဉ်း',
+                sundayServiceBadge: 'တနင်္ဂနွေ ဝတ်ပြုအစီအစဉ် - နံနက် ၉:၃၀ နာရီ',
+                welcomePrefix: 'ကြိုဆိုပါတယ် —',
+                viewActivitiesBtn: 'အစီအစဉ်များ ကြည့်ရန်',
+                worshipPdfBtn: 'အပတ်စဉ် ဝတ်ပြုအစီအစဉ် (PDF)',
+                worshipBadge: 'အပတ်စဉ် ဝတ်ပြုအစီအစဉ်',
+                worshipTitle: 'အပတ်စဉ် ဝတ်ပြုအစီအစဉ် (PDF)',
+                worshipSubtitle: 'အပတ်စဉ် ဝတ်ပြုအစီအစဉ် PDF ဖိုင်များကို ဤနေရာတွင် ကြည့်ရှု/ဒေါင်းလုဒ် လုပ်နိုင်ပါသည်။',
+                viewDownloadPdfBtn: 'PDF ကြည့်ရန် / ဒေါင်းလုဒ်',
+                scheduleTag: 'အချိန်ဇယား',
+                getInvolved: 'ပါဝင်ဆက်ကပ်ရန်',
+                upcomingTitle: 'လာမည့် အစီအစဉ်များ',
+                upcomingSubtitle: 'အသေးစိတ်အချက်အလက်များနှင့် အစီအစဉ်အချိန်ဇယားကို ကြည့်ရှုရန် ကတ်ကို နှိပ်ပါ။',
+                catAll: 'အားလုံး',
+                catWorship: 'ဝတ်ပြုခြင်း',
+                catYouth: 'လူငယ်',
+                catOutreach: 'သာသနာပြု',
+                catFellowship: 'မိတ်သဟာယ',
+                leadersTag: 'အသင်းတော် အမှုဆောင်များ',
+                leadersTitle: 'အသင်းတော် လူကြီးများနှင့် ဆရာ/ဆရာမများ',
+                leadersSubtitle: 'Google Sheet မှတစ်ဆင့် မြန်မာ/အင်္ဂလိပ် နှစ်ဘာသာဖြင့် အလွယ်တကူ ပြင်ဆင်နိုင်ပါသည်။',
+                galleryTag: 'အမှတ်တရများနှင့် သက်သေခံချက်',
+                galleryTitle: 'ပြီးခဲ့သည့် အစီအစဉ် မှတ်တမ်းများ',
+                gallerySubtitle: 'မကြာသေးမီက အသင်းတော်မိသားစုမှ လုပ်ဆောင်ခဲ့သည့် လှုပ်ရှားမှုများ။',
+                footerAbout: 'ရန်ကုန်မြို့၊ အင်းစိန်မြို့နယ်တွင် ဝတ်ပြုခြင်း၊ မိတ်သဟာယဖွဲ့ခြင်းနှင့် မေတ္တာဖြင့် အစေခံခြင်းတို့ကို လုပ်ဆောင်နေသော အသင်းတော်ဖြစ်ပါသည်။',
+                openMapBtn: 'Google Maps တွင် ကြည့်ရန်',
+                scheduleTitle: 'ဝတ်ပြုအစီအစဉ် အချိန်ဇယား',
+                contactTitle: 'တည်နေရာနှင့် ဆက်သွယ်ရန်',
+                address: 'အမှတ် ၄/၂၅၊ မြကန်သာကျောင်းလမ်း၊ စော်ဘွားကြီးကုန်းရပ်ကွက်၊ အင်းစိန်မြို့နယ်၊ ရန်ကုန်။',
+                detailsLabel: 'အသေးစိတ်',
+                noUpcoming: 'လက်ရှိတွင် လာမည့်အစီအစဉ် မရှိသေးပါ။',
+                noPast: 'ပြီးခဲ့သည့် အစီအစဉ် မှတ်တမ်း မရှိသေးပါ။'
+            },
+            en: {
+                churchName: 'Myitta Presbyterian Church',
+                churchTagline: 'Love in Action',
+                navAbout: 'About Us',
+                navWorship: 'Worship PDF',
+                navUpcoming: 'Upcoming',
+                navLeaders: 'Leadership',
+                navGallery: 'Gallery',
+                navContact: 'Contact',
+                aboutBadge: 'About Us',
+                aboutTitle: 'Brief History of Myitta Presbyterian Church',
+                sundayServiceBadge: 'Sunday Service: 9:30 AM',
+                welcomePrefix: 'Welcome to',
+                viewActivitiesBtn: 'View Activities',
+                worshipPdfBtn: 'Weekly Worship Program (PDF)',
+                worshipBadge: 'Weekly Program',
+                worshipTitle: 'Weekly Worship Program (PDF)',
+                worshipSubtitle: 'View or download weekly worship bulletin PDFs linked from Google Drive.',
+                viewDownloadPdfBtn: 'View / Download PDF',
+                scheduleTag: 'Weekly & Monthly',
+                getInvolved: 'Get Involved',
+                upcomingTitle: 'Upcoming Activities',
+                upcomingSubtitle: 'Tap any activity card to view the full schedule and organizer contact.',
+                catAll: 'All',
+                catWorship: 'Worship',
+                catYouth: 'Youth',
+                catOutreach: 'Outreach',
+                catFellowship: 'Fellowship',
+                leadersTag: 'Our Team',
+                leadersTitle: 'Church Leadership & Members',
+                leadersSubtitle: 'Grouped by role and configurable in both Myanmar and English via Google Sheet.',
+                galleryTag: 'Memories & Impact',
+                galleryTitle: 'Past Activities Gallery',
+                gallerySubtitle: 'A look back at what God has done through our church family recently.',
+                footerAbout: 'A welcoming community dedicated to worship, fellowship, and compassionate service in Insein, Yangon.',
+                openMapBtn: 'Open in Google Maps',
+                scheduleTitle: 'Service Schedule',
+                contactTitle: 'Contact & Location',
+                address: 'No.4/25, Mya Kan Thar Kyaung Street, Saw Bwar Gyikone ward, Insein tsp, Yangon.',
+                detailsLabel: 'Details',
+                noUpcoming: 'No upcoming activities scheduled yet.',
+                noPast: 'No past activities recorded yet.'
+            }
+        };
+
+        // --- Schedules Fallback Data (weekly/monthly) ---
+        let schedulesData = [
+            { freq: 'Weekly', title_mm: 'တနင်္ဂနွေ ဝတ်ပြုအစီအစဉ်', title_en: 'Sunday Worship Service', time_mm: 'တနင်္ဂနွေ • နံနက် ၉:၃၀', time_en: 'Sun • 9:30 AM' },
+            { freq: 'Weekly', title_mm: 'ဆန်းဒေးစကူး (ကလေးများ)', title_en: 'Sunday School (Children)', time_mm: 'တနင်္ဂနွေ • နံနက် ၉:၃၀', time_en: 'Sun • 9:30 AM' },
+            { freq: 'Weekly', title_mm: 'ဗုဒ္ဓဟူးနေ့ ဆုတောင်းအစီအစဉ်', title_en: 'Wednesday Prayer Night', time_mm: 'ဗုဒ္ဓဟူး • ညနေ ၆:၃၀', time_en: 'Wed • 6:30 PM' },
+            { freq: 'Weekly', title_mm: 'စနေနေ့ လူငယ်မိတ်သဟာယ', title_en: 'Saturday Youth Fellowship', time_mm: 'စနေ • နေ့လယ် ၃:၀၀', time_en: 'Sat • 3:00 PM' }
+        ];
+
+        // --- Worship Programs PDF Fallback Data (Google Drive PDF links) ---
+        let worshipProgramsData = [
+            { date: '2026-12-27', title_mm: 'နှစ်ကုန် ကျေးဇူးတော်ချီးမွမ်းခြင်း ဝတ်ပြုအစီအစဉ်', title_en: 'Year-End Thanksgiving Worship Program', pdf_url: 'https://drive.google.com/' },
+            { date: '2026-12-20', title_mm: 'ခရစ္စမတ် ဝတ်ပြုအစီအစဉ်', title_en: 'Christmas Sunday Worship Program', pdf_url: 'https://drive.google.com/' }
+        ];
+
+        // --- Church Members / Leadership Data (Exact Names Requested, grouped by role) ---
+        let membersData = [
+            { role_mm: 'သင်းအုပ်ဆရာ', role_en: 'Pastor', name_mm: 'Rev. U Lamin', name_en: 'Rev. U Lamin', icon: 'book-open' },
+            { role_mm: 'အသင်းလူကြီး', role_en: 'Elder', name_mm: 'ဦးဇော်မင်း', name_en: 'U Zaw Min', icon: 'shield-check' },
+            { role_mm: 'သင်းထောက်', role_en: 'Deacon', name_mm: 'ဒေါ်အိအိဖြူ', name_en: 'Daw Ei Ei Phyu', icon: 'heart-handshake' },
+            { role_mm: 'သင်းထောက်', role_en: 'Deacon', name_mm: 'ဦးစောနွယ်ထွန်း', name_en: 'U Saw Nwe Tun', icon: 'heart-handshake' },
+            { role_mm: 'ဆန်းဒေးစကူးဆရာမ', role_en: 'Sunday School Teacher', name_mm: 'ဆရာမ နွယ်နွယ်လှိုင်', name_en: 'Tr. Nwe Nwe Hlaing', icon: 'smile' },
+            { role_mm: 'ဆန်းဒေးစကူးဆရာမ', role_en: 'Sunday School Teacher', name_mm: 'ဆရာမ သီတာထွန်း', name_en: 'Tr. Thida Tun', icon: 'smile' },
+            { role_mm: 'ဆန်းဒေးစကူးဆရာမ', role_en: 'Sunday School Teacher', name_mm: 'ဆရာမ သင်းသင်း', name_en: 'Tr. Thin Thin', icon: 'smile' },
+            { role_mm: 'ဆန်းဒေးစကူးဆရာမ', role_en: 'Sunday School Teacher', name_mm: 'ဆရာမ ခင်ခင်ဖြူ', name_en: 'Tr. Khin Khin Phyu', icon: 'smile' },
+            { role_mm: 'ဆန်းဒေးစကူးဆရာမ', role_en: 'Sunday School Teacher', name_mm: 'ဆရာမ ရှင်းသန္တာထူး', name_en: 'Tr. Shinn Thandar Htoo', icon: 'smile' },
+            { role_mm: 'ဘဏ္ဍာထိန်း', role_en: 'Treasurer', name_mm: 'ကိုဇင်မိုး', name_en: 'Ko Zin Moe', icon: 'wallet' }
+        ];
+
+        // --- Activities Data (Auto-categorized into Upcoming vs. Past by YYYY-MM-DD date) ---
+        let activitiesData = [
+            {
+                id: 'event-1',
+                date: '2027-01-03',
+                time: '9:30 AM',
+                title_mm: 'နှစ်သစ်ကူး ကျေးဇူးတော်ချီးမွမ်းခြင်းနှင့် မိတ်သဟာယ',
+                title_en: 'New Year Thanksgiving & Fellowship',
+                location_mm: 'မေတ္တာ ပရက်စပိတေးရီးယန်းအသင်းတော် ခန်းမ',
+                location_en: 'Main Sanctuary, Insein',
+                category: 'Worship',
+                summary_mm: '၂၀၂၇ နှစ်သစ်အတွက် ဘုရားသခင်၏ ကျေးဇူးတော်ကို ချီးမွမ်းပြီး အတူတကွ ဆုတောင်းမိတ်သဟာယဖွဲ့ကြပါမည်။',
+                summary_en: 'Celebrate the new year with worship, testimonies, and a shared community lunch.',
+                organizer: 'Rev. U Lamin (09420015393)',
+                phone: '09420015393',
+                image_url: '' // Demonstrates category fallback (img_worship)
+            },
+            {
+                id: 'event-2',
+                date: '2027-01-09',
+                time: '3:00 PM',
+                title_mm: 'စနေနေ့ လူငယ်ချီးမွမ်းကိုးကွယ်ခြင်း',
+                title_en: 'Saturday Youth Praise & Fellowship',
+                location_mm: 'လူငယ်မိတ်သဟာယ အခန်း',
+                location_en: 'Youth Fellowship Room',
+                category: 'Youth',
+                summary_mm: 'လူငယ်များအတွက် ချီးမွမ်းကိုးကွယ်ခြင်း၊ ကျမ်းစာဆွေးနွေးခြင်းနှင့် ပျော်ရွှင်ဖွယ်ဂိမ်းအစီအစဉ်များ။',
+                summary_en: 'Worship, small-group Bible sharing, and fun team games for youth.',
+                organizer: 'Ko Zin Moe (09975392250)',
+                phone: '09975392250',
+                image_url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 'event-3',
+                date: '2027-01-16',
+                time: '8:00 AM',
+                title_mm: 'ရပ်ကွက်အတွင်း မေတ္တာဖြင့် ဝေမျှခြင်း',
+                title_en: 'Community Food Drive & Outreach',
+                location_mm: 'စော်ဘွားကြီးကုန်းရပ်ကွက်၊ အင်းစိန်',
+                location_en: 'Saw Bwar Gyikone Ward, Insein',
+                category: 'Outreach',
+                summary_mm: 'ရပ်ကွက်အတွင်း လိုအပ်နေသော မိသားစုများအတွက် စားသောက်ကုန်များ သွားရောက်လှူဒါန်းပါမည်။',
+                summary_en: 'Packing and delivering essential food packages to local families in need.',
+                organizer: 'U Zaw Min (09420015393)',
+                phone: '09420015393',
+                image_url: '' // Demonstrates category fallback (img_outreach)
+            },
+            {
+                id: 'past-1',
+                date: '2026-11-15',
+                time: '9:00 AM',
+                title_mm: 'နှစ်ပတ်လည် ကလေးများကျမ်းစာစခန်း',
+                title_en: 'Annual Children’s Bible Camp',
+                location_mm: 'အသင်းတော်ဝင်း၊ အင်းစိန်',
+                location_en: 'Church Campus, Insein',
+                category: 'Youth',
+                summary_mm: 'ဆန်းဒေးစကူးဆရာမများ ဦးဆောင်၍ ကလေးငယ် ၆၅ ဦးကျော်ဖြင့် ပျော်ရွှင်စွာ ကျင်းပနိုင်ခဲ့ပါသည်။',
+                summary_en: 'Over 65 kids joined us for crafts, storytelling, songs, and outdoor games.',
+                organizer: 'Tr. Nwe Nwe Hlaing',
+                phone: '09420015393',
+                image_url: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 'past-2',
+                date: '2026-10-10',
+                time: '8:30 AM',
+                title_mm: 'သွေးလှူဒါန်းခြင်း မေတ္တာလှုပ်ရှားမှု',
+                title_en: 'Community Blood Donation Drive',
+                location_mm: 'ရန်ကုန်မြို့',
+                location_en: 'Yangon',
+                category: 'Outreach',
+                summary_mm: 'အသင်းသားများနှင့် ရပ်ကွက်သူ/သားများ စုပေါင်း၍ သွေးပုလင်း ၃၈ ပုလင်း လှူဒါန်းနိုင်ခဲ့ပါသည်။',
+                summary_en: 'Church members and neighbors donated 38 units of blood together.',
+                organizer: 'U Saw Nwe Tun',
+                phone: '09975392250',
+                image_url: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1000&q=80'
+            }
+        ];
+
+        // --- Category-based Fallback Image Resolver ---
+        function getCategoryFallback(category) {
+            const cat = (category || '').toLowerCase();
+            if (cat.includes('youth')) return siteConfig.img_youth || NEUTRAL_PLACEHOLDER;
+            if (cat.includes('outreach')) return siteConfig.img_outreach || NEUTRAL_PLACEHOLDER;
+            if (cat.includes('worship') || cat.includes('fellowship')) return siteConfig.img_worship || NEUTRAL_PLACEHOLDER;
+            return NEUTRAL_PLACEHOLDER;
+        }
+
+        function resolveImageUrl(item) {
+            return (item.image_url && item.image_url.trim()) ? item.image_url.trim() : getCategoryFallback(item.category);
+        }
+
+        function handleImgError(imgEl, category) {
+            const fallback = getCategoryFallback(category);
+            if (!imgEl.dataset.triedFallback && imgEl.src !== fallback) {
+                imgEl.dataset.triedFallback = 'true';
+                imgEl.src = fallback;
+            } else {
+                imgEl.onerror = null;
+                imgEl.src = NEUTRAL_PLACEHOLDER;
+            }
+        }
+
+        // --- Auto-categorize Activities into Upcoming vs. Past by Date ---
+        function splitActivitiesByDate() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const upcoming = [];
+            const past = [];
+            activitiesData.forEach(item => {
+                const parsed = new Date(item.date);
+                if (!isNaN(parsed.getTime()) && parsed < today) {
+                    past.push(item);
+                } else {
+                    upcoming.push(item);
+                }
+            });
+            upcoming.sort((a, b) => new Date(a.date) - new Date(b.date));
+            past.sort((a, b) => new Date(b.date) - new Date(a.date));
+            return { upcoming, past };
+        }
+
+        // Badge colors by category
+        const categoryStyles = {
+            Worship: 'bg-terracotta/10 text-terracotta-dark',
+            Youth: 'bg-indigo-100 text-indigo-800',
+            Outreach: 'bg-sage-light text-sage-dark',
+            Fellowship: 'bg-amber-100 text-amber-800'
+        };
+
+        // --- Simple CSV Parser for Google Sheets ---
+        async function fetchSheetCsv(url) {
+            if (!url) return null;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const text = await res.text();
+                const lines = text.trim().split('\n').map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+                const headers = lines[0];
+                return lines.slice(1).map(row => {
+                    const obj = {};
+                    headers.forEach((h, i) => { obj[h] = row[i] || ''; });
+                    return obj;
+                });
+            } catch (e) {
+                console.warn('Google Sheet fetch skipped:', e);
+                return null;
+            }
+        }
+
+        // --- Apply Language (MM / EN) ---
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.setAttribute('lang', lang);
+
+            document.getElementById('lang-mm').className = lang === 'mm'
+                ? 'lang-btn px-2 py-0.5 rounded-full transition bg-terracotta text-white shadow-sm'
+                : 'lang-btn px-2 py-0.5 rounded-full transition text-charcoal/70 hover:text-charcoal';
+            document.getElementById('lang-en').className = lang === 'en'
+                ? 'lang-btn px-2 py-0.5 rounded-full transition bg-terracotta text-white shadow-sm'
+                : 'lang-btn px-2 py-0.5 rounded-full transition text-charcoal/70 hover:text-charcoal';
+
+            // Merge static translations with dynamic SiteConfig values
+            const dict = {
+                ...translations[lang],
+                churchName: siteConfig.church_name[lang] || translations[lang].churchName,
+                address: siteConfig.address[lang] || translations[lang].address
+            };
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            // Update dynamic motto from SiteConfig
+            document.getElementById('hero-motto').textContent = siteConfig.moto[lang] || siteConfig.moto.mm;
+
+            // Update dynamic About Us history from SiteConfig
+            const aboutEl = document.getElementById('about-history-text');
+            if (aboutEl && siteConfig.about_history) {
+                aboutEl.textContent = siteConfig.about_history[lang] || siteConfig.about_history.mm;
+            }
+
+            // Update footer phone links from SiteConfig
+            const phonesEl = document.getElementById('footer-phones');
+            if (phonesEl && siteConfig.phone) {
+                phonesEl.innerHTML = siteConfig.phone.split(',').map(p => p.trim()).filter(Boolean).map(p =>
+                    `<a href="tel:${p}" class="hover:text-white transition">${p}</a>`
+                ).join('');
+            }
+
+            // Re-render all dynamic sections
+            const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'All';
+            renderWorshipPrograms();
+            renderSchedules();
+            renderUpcoming(activeFilter);
+            renderLeaders();
+            renderGallery();
+        }
+
+        // --- Render Weekly Worship Programs (PDF List) ---
+        function renderWorshipPrograms() {
+            const list = document.getElementById('worship-programs-list');
+            if (!list) return;
+            list.innerHTML = worshipProgramsData.map(wp => {
+                const title = currentLang === 'mm' ? (wp.title_mm || wp.title_en) : (wp.title_en || wp.title_mm);
+                return `
+                <div class="bg-cream border border-sand rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-bold text-terracotta block mb-0.5">${wp.date}</span>
+                        <p class="text-sm font-semibold text-charcoal truncate">${title}</p>
+                    </div>
+                    <a href="${wp.pdf_url}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-sage hover:bg-sage-dark text-white text-xs font-semibold px-3 py-2 rounded-xl shrink-0 transition">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                        <span>${translations[currentLang].viewDownloadPdfBtn}</span>
+                    </a>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- Render Event Schedules (Grid + Footer) ---
+        function renderSchedules() {
+            const grid = document.getElementById('schedules-grid');
+            const footerList = document.getElementById('footer-schedules-list');
+            if (grid) {
+                grid.innerHTML = schedulesData.map(s => `
+                    <div class="bg-white rounded-2xl border border-sand p-4 shadow-sm">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-2">${s.freq || 'Weekly'}</span>
+                        <h3 class="font-semibold text-charcoal text-sm mb-1">${currentLang === 'mm' ? s.title_mm : s.title_en}</h3>
+                        <p class="text-xs font-medium text-terracotta">${currentLang === 'mm' ? s.time_mm : s.time_en}</p>
+                    </div>
+                `).join('');
+            }
+            if (footerList) {
+                footerList.innerHTML = schedulesData.map(s => `
+                    <li class="flex justify-between gap-3 border-b border-white/10 pb-2 last:border-0 last:pb-0">
+                        <span>${currentLang === 'mm' ? s.title_mm : s.title_en}</span>
+                        <span class="font-semibold text-white shrink-0">${currentLang === 'mm' ? s.time_mm : s.time_en}</span>
+                    </li>
+                `).join('');
+            }
+        }
+
+        // --- Render Upcoming Events (Auto-filtered by date) ---
+        function renderUpcoming(filter = 'All') {
+            const grid = document.getElementById('upcoming-grid');
+            const { upcoming } = splitActivitiesByDate();
+            const filtered = filter === 'All'
+                ? upcoming
+                : upcoming.filter(e => e.category === filter);
+
+            if (!filtered.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-sm text-charcoal/60 py-8">${translations[currentLang].noUpcoming}</p>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(ev => {
+                const title = currentLang === 'mm' ? (ev.title_mm || ev.title_en) : (ev.title_en || ev.title_mm);
+                const summary = currentLang === 'mm' ? (ev.summary_mm || ev.summary_en) : (ev.summary_en || ev.summary_mm);
+                const loc = currentLang === 'mm' ? (ev.location_mm || ev.location_en) : (ev.location_en || ev.location_mm);
+                const imgSrc = resolveImageUrl(ev);
+                return `
+                <article onclick="openEventModal('${ev.id}')" class="group cursor-pointer bg-white rounded-3xl border border-sand overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative h-44 overflow-hidden bg-sand">
+                        <img src="${imgSrc}" alt="${title}" loading="lazy" onerror="handleImgError(this, '${ev.category}')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 text-[11px] font-bold px-3 py-1 rounded-full ${categoryStyles[ev.category] || 'bg-white text-charcoal'} bg-white/95 backdrop-blur-sm shadow-sm">
+                            ${ev.category}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <p class="text-xs font-semibold text-terracotta mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${ev.date}${ev.time ? ' • ' + ev.time : ''}
+                        </p>
+                        <h3 class="font-serif font-bold text-lg text-charcoal leading-snug mb-2 group-hover:text-terracotta transition">
+                            ${title}
+                        </h3>
+                        <p class="text-sm text-charcoal/70 leading-relaxed mb-4 flex-1">
+                            ${summary}
+                        </p>
+                        <div class="pt-3 border-t border-sand flex items-center justify-between text-xs text-charcoal/60">
+                            <span class="flex items-center gap-1 truncate pr-2">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sage shrink-0"></i> ${loc}
+                            </span>
+                            <span class="font-semibold text-charcoal group-hover:text-terracotta shrink-0 flex items-center gap-0.5">
+                                ${translations[currentLang].detailsLabel} <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- Render Church Leadership & Members (Grouped by Role) ---
+        function renderLeaders() {
+            const grid = document.getElementById('leaders-grid');
+            const groups = {};
+            membersData.forEach(m => {
+                const roleKey = currentLang === 'mm' ? m.role_mm : m.role_en;
+                if (!groups[roleKey]) groups[roleKey] = { icon: m.icon || 'user', members: [] };
+                groups[roleKey].members.push(currentLang === 'mm' ? m.name_mm : m.name_en);
+            });
+
+            grid.innerHTML = Object.entries(groups).map(([role, group]) => `
+                <div class="bg-white rounded-2xl border border-sand p-5 shadow-sm hover:border-terracotta/40 transition">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center shrink-0">
+                            <i data-lucide="${group.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold text-terracotta uppercase tracking-wide">${role}</span>
+                    </div>
+                    <ul class="space-y-1.5 text-sm font-semibold text-charcoal">
+                        ${group.members.map(name => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage shrink-0"></span>${name}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- Render Past Gallery (Auto-filtered by date) ---
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const { past } = splitActivitiesByDate();
+
+            if (!past.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-sm text-charcoal/60 py-8">${translations[currentLang].noPast}</p>`;
+                return;
+            }
+
+            grid.innerHTML = past.map(item => {
+                const title = currentLang === 'mm' ? (item.title_mm || item.title_en) : (item.title_en || item.title_mm);
+                const highlight = currentLang === 'mm' ? (item.summary_mm || item.summary_en) : (item.summary_en || item.summary_mm);
+                const imgSrc = resolveImageUrl(item);
+                return `
+                <div class="bg-white rounded-3xl overflow-hidden border border-sand shadow-sm flex flex-col sm:flex-row">
+                    <div class="sm:w-2/5 h-48 sm:h-auto bg-sand relative overflow-hidden shrink-0">
+                        <img src="${imgSrc}" alt="${title}" loading="lazy" onerror="handleImgError(this, '${item.category}')" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-5 flex flex-col justify-center">
+                        <span class="text-xs font-semibold text-sage uppercase tracking-wider mb-1">${item.date}</span>
+                        <h3 class="font-serif font-bold text-lg text-charcoal mb-2">${title}</h3>
+                        <p class="text-sm text-charcoal/70 leading-relaxed">${highlight}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // --- Modal Logic ---
+        function openEventModal(id) {
+            const ev = activitiesData.find(item => item.id === id);
+            if (!ev) return;
+
+            const title = currentLang === 'mm' ? (ev.title_mm || ev.title_en) : (ev.title_en || ev.title_mm);
+            const loc = currentLang === 'mm' ? (ev.location_mm || ev.location_en) : (ev.location_en || ev.location_mm);
+            const desc = currentLang === 'mm' ? (ev.summary_mm || ev.summary_en) : (ev.summary_en || ev.summary_mm);
+
+            const modalImg = document.getElementById('modal-img');
+            delete modalImg.dataset.triedFallback;
+            modalImg.src = resolveImageUrl(ev);
+            modalImg.onerror = () => handleImgError(modalImg, ev.category);
+            document.getElementById('modal-category').textContent = ev.category;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-date').textContent = `${ev.date}${ev.time ? ' • ' + ev.time : ''}`;
+            document.getElementById('modal-location').textContent = loc;
+            document.getElementById('modal-organizer').textContent = ev.organizer;
+            document.getElementById('modal-description').textContent = desc;
+            document.getElementById('modal-contact-btn').href = `tel:${ev.phone}`;
+            document.getElementById('modal-share-btn').onclick = () => shareEvent(title, ev.date);
+
+            const scheduleList = document.getElementById('modal-schedule');
+            scheduleList.innerHTML = (ev.schedule || []).map(s => `
+                <li class="flex items-start gap-3 pb-2 border-b border-sand/60 last:border-0 last:pb-0">
+                    <span class="font-semibold text-terracotta w-20 shrink-0">${s.time}</span>
+                    <span class="text-charcoal/85">${s.item}</span>
+                </li>
+            `).join('');
+
+            const modal = document.getElementById('event-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeEventModal() {
+            const modal = document.getElementById('event-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function handleModalBackdrop(e) {
+            if (e.target.id === 'event-modal') closeEventModal();
+        }
+
+        // --- Share Event ---
+        function shareEvent(title, date) {
+            const shareText = `${translations[currentLang].churchName} — ${title} (${date})`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(currentLang === 'mm' ? 'အစီအစဉ်အချက်အလက်ကို ကူးယူပြီးပါပြီ။' : 'Event details copied to clipboard!');
+            } catch (err) {
+                showToast(title);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // --- Toast Notification ---
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // --- Initialize App ---
+        window.onload = async function () {
+            // Optional live Google Sheet loading for all 5 sheets
+            const remoteConfig = await fetchSheetCsv(SHEET_URLS.SiteConfig);
+            if (remoteConfig) {
+                remoteConfig.forEach(r => {
+                    if (!r.key) return;
+                    if (r.key.startsWith('img_') || r.key === 'phone') {
+                        if (r.value_en || r.value_mm) siteConfig[r.key] = r.value_en || r.value_mm;
+                    } else if (siteConfig[r.key] && typeof siteConfig[r.key] === 'object') {
+                        if (r.value_mm) siteConfig[r.key].mm = r.value_mm;
+                        if (r.value_en) siteConfig[r.key].en = r.value_en;
+                    }
+                });
+            }
+            const remoteSchedules = await fetchSheetCsv(SHEET_URLS.Schedules);
+            if (remoteSchedules && remoteSchedules.length) schedulesData = remoteSchedules;
+
+            const remoteActivities = await fetchSheetCsv(SHEET_URLS.Activities);
+            if (remoteActivities && remoteActivities.length) activitiesData = remoteActivities;
+
+            const remoteWorship = await fetchSheetCsv(SHEET_URLS.WorshipPrograms);
+            if (remoteWorship && remoteWorship.length) worshipProgramsData = remoteWorship;
+
+            const remoteLeadership = await fetchSheetCsv(SHEET_URLS.Leadership);
+            if (remoteLeadership && remoteLeadership.length) membersData = remoteLeadership;
+
+            setLanguage('mm'); // Default to Myanmar
+
+            // Category Filter Click Listeners
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-charcoal', 'text-white');
+                        b.classList.add('bg-white', 'border', 'border-sand', 'text-charcoal/80');
+                    });
+                    btn.classList.add('active', 'bg-charcoal', 'text-white');
+                    btn.classList.remove('bg-white', 'border', 'border-sand', 'text-charcoal/80');
+                    renderUpcoming(btn.dataset.filter);
+                });
+            });
+
+            // Mobile Menu Toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        };
+    </script>
+</body>
+</html>
