@@ -628,6 +628,18 @@
 
         function resolveImageUrl(item) {
             const imageUrl = (item.image_url && item.image_url.trim()) ? item.image_url.trim() : getCategoryFallback(item.category);
+            const driveUrl = imageUrl.match(/^https:\/\/drive\.google\.com\/uc\?([^#]*)/i);
+            if (driveUrl) {
+                const params = new URLSearchParams(driveUrl[1]);
+                const fileId = params.get('id');
+                if (fileId) {
+                    const resourceKey = params.get('resourcekey');
+                    const thumbnailUrl = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1200`;
+                    return appendRefreshToken(resourceKey
+                        ? `${thumbnailUrl}&resourcekey=${encodeURIComponent(resourceKey)}`
+                        : thumbnailUrl);
+                }
+            }
             return appendRefreshToken(imageUrl);
         }
 
