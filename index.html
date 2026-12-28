@@ -348,14 +348,14 @@
                     <p id="modal-description" class="text-sm text-charcoal/80 leading-relaxed"></p>
                 </div>
 
-                <div id="modal-schedule-container" class="mb-6">
+                <div id="modal-schedule-container" class="mb-6 hidden">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-charcoal/50 mb-2">Event Schedule</h4>
                     <ul id="modal-schedule" class="space-y-2 text-sm"></ul>
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-sand">
-                    <a id="modal-contact-btn" href="tel:+959421004567" class="flex-1 inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-semibold py-3.5 px-4 rounded-xl text-sm transition">
+                    <a id="modal-contact-btn" href="tel:09420015393" class="flex-1 inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-semibold py-3.5 px-4 rounded-xl text-sm transition">
                         <i data-lucide="phone" class="w-4 h-4"></i> Contact Organizer
                     </a>
                     <button id="modal-share-btn" class="flex-1 inline-flex items-center justify-center gap-2 bg-sand hover:bg-sand/80 text-charcoal font-semibold py-3.5 px-4 rounded-xl text-sm transition">
@@ -543,7 +543,7 @@
                 summary_en: 'Celebrate the new year with worship, testimonies, and a shared community lunch.',
                 organizer: 'Rev. U Lamin (09420015393)',
                 phone: '09420015393',
-                image_url: '' // Demonstrates category fallback (img_worship)
+                image_url: ''
             },
             {
                 id: 'event-2',
@@ -573,7 +573,7 @@
                 summary_en: 'Packing and delivering essential food packages to local families in need.',
                 organizer: 'U Zaw Min (09420015393)',
                 phone: '09420015393',
-                image_url: '' // Demonstrates category fallback (img_outreach)
+                image_url: ''
             },
             {
                 id: 'past-1',
@@ -658,24 +658,127 @@
             Fellowship: 'bg-amber-100 text-amber-800'
         };
 
-        // --- Simple CSV Parser for Google Sheets ---
+        // --- RFC-4180 Compliant CSV Parser (Handles quoted commas, escaped quotes, and multiline cells) ---
+        function parseCsvText(text) {
+            const rows = [];
+            let currentRow = [];
+            let currentCell = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (inQuotes) {
+                    if (char === '"' && nextChar === '"') {
+                        currentCell += '"';
+                        i++; // skip escaped quote
+                    } else if (char === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentCell += char;
+                    }
+                } else {
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        currentRow.push(currentCell.trim());
+                        currentCell = '';
+                    } else if (char === '\r' && nextChar === '\n') {
+                        currentRow.push(currentCell.trim());
+                        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+                        currentRow = [];
+                        currentCell = '';
+                        i++; // skip \n
+                    } else if (char === '\n' || char === '\r') {
+                        currentRow.push(currentCell.trim());
+                        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+                        currentRow = [];
+                        currentCell = '';
+                    } else {
+                        currentCell += char;
+                    }
+                }
+            }
+            if (currentCell !== '' || currentRow.length > 0) {
+                currentRow.push(currentCell.trim());
+                if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+            }
+
+            if (rows.length < 2) return [];
+            const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+            return rows.slice(1).map(row => {
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    if (h) obj[h] = (row[idx] !== undefined ? row[idx] : '').trim();
+                });
+                return obj;
+            });
+        }
+
         async function fetchSheetCsv(url) {
             if (!url) return null;
             try {
-                const res = await fetch(url);
+                const res = await fetch(url, { cache: 'no-store' });
                 if (!res.ok) return null;
                 const text = await res.text();
-                const lines = text.trim().split('\n').map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
-                const headers = lines[0];
-                return lines.slice(1).map(row => {
-                    const obj = {};
-                    headers.forEach((h, i) => { obj[h] = row[i] || ''; });
-                    return obj;
-                });
+                const parsed = parseCsvText(text);
+                return parsed.length ? parsed : null;
             } catch (e) {
                 console.warn('Google Sheet fetch skipped:', e);
                 return null;
             }
+        }
+
+        // --- Schema Normalizers (Support both column naming styles) ---
+        function normalizeScheduleRow(row) {
+            return {
+                freq: row.freq || row.frequency || 'Weekly',
+                title_mm: row.title_mm || row.title_en || '',
+                title_en: row.title_en || row.title_mm || '',
+                time_mm: row.time_mm || row.day_time_mm || row.time_en || row.day_time_en || '',
+                time_en: row.time_en || row.day_time_en || row.time_mm || row.day_time_mm || '',
+                location_mm: row.location_mm || '',
+                location_en: row.location_en || ''
+            };
+        }
+
+        function normalizeActivityRow(row, idx) {
+            return {
+                id: row.id || `sheet-event-${idx + 1}`,
+                date: row.date || '',
+                time: row.time || '',
+                title_mm: row.title_mm || row.title_en || '',
+                title_en: row.title_en || row.title_mm || '',
+                location_mm: row.location_mm || row.location_en || '',
+                location_en: row.location_en || row.location_mm || '',
+                category: row.category || row.category_en || 'Worship',
+                summary_mm: row.summary_mm || row.desc_mm || row.summary_en || row.desc_en || '',
+                summary_en: row.summary_en || row.desc_en || row.summary_mm || row.desc_mm || '',
+                organizer: row.organizer || siteConfig.phone || '',
+                phone: row.phone || (siteConfig.phone ? siteConfig.phone.split(',')[0].trim() : ''),
+                image_url: row.image_url || '',
+                schedule: row.schedule || ''
+            };
+        }
+
+        function normalizeWorshipRow(row) {
+            return {
+                date: row.date || row.week_date || '',
+                title_mm: row.title_mm || row.title_en || '',
+                title_en: row.title_en || row.title_mm || '',
+                pdf_url: row.pdf_url || '#'
+            };
+        }
+
+        function normalizeLeaderRow(row) {
+            return {
+                role_mm: row.role_mm || row.role_en || '',
+                role_en: row.role_en || row.role_mm || '',
+                name_mm: row.name_mm || row.name_en || '',
+                name_en: row.name_en || row.name_mm || '',
+                icon: row.icon || 'user'
+            };
         }
 
         // --- Apply Language (MM / EN) ---
@@ -777,7 +880,7 @@
             const { upcoming } = splitActivitiesByDate();
             const filtered = filter === 'All'
                 ? upcoming
-                : upcoming.filter(e => e.category === filter);
+                : upcoming.filter(e => (e.category || '').toLowerCase() === filter.toLowerCase());
 
             if (!filtered.length) {
                 grid.innerHTML = `<p class="col-span-full text-center text-sm text-charcoal/60 py-8">${translations[currentLang].noUpcoming}</p>`;
@@ -828,6 +931,7 @@
             const groups = {};
             membersData.forEach(m => {
                 const roleKey = currentLang === 'mm' ? m.role_mm : m.role_en;
+                if (!roleKey) return;
                 if (!groups[roleKey]) groups[roleKey] = { icon: m.icon || 'user', members: [] };
                 groups[roleKey].members.push(currentLang === 'mm' ? m.name_mm : m.name_en);
             });
@@ -898,13 +1002,27 @@
             document.getElementById('modal-contact-btn').href = `tel:${ev.phone}`;
             document.getElementById('modal-share-btn').onclick = () => shareEvent(title, ev.date);
 
+            // Handle schedule safely (array or empty/missing from CSV)
+            const scheduleContainer = document.getElementById('modal-schedule-container');
             const scheduleList = document.getElementById('modal-schedule');
-            scheduleList.innerHTML = (ev.schedule || []).map(s => `
-                <li class="flex items-start gap-3 pb-2 border-b border-sand/60 last:border-0 last:pb-0">
-                    <span class="font-semibold text-terracotta w-20 shrink-0">${s.time}</span>
-                    <span class="text-charcoal/85">${s.item}</span>
-                </li>
-            `).join('');
+            if (Array.isArray(ev.schedule) && ev.schedule.length > 0) {
+                scheduleList.innerHTML = ev.schedule.map(s => `
+                    <li class="flex items-start gap-3 pb-2 border-b border-sand/60 last:border-0 last:pb-0">
+                        <span class="font-semibold text-terracotta w-20 shrink-0">${s.time || ''}</span>
+                        <span class="text-charcoal/85">${s.item || ''}</span>
+                    </li>
+                `).join('');
+                scheduleContainer.classList.remove('hidden');
+            } else if (typeof ev.schedule === 'string' && ev.schedule.trim()) {
+                const items = ev.schedule.split(';').map(s => s.trim()).filter(Boolean);
+                scheduleList.innerHTML = items.map(item => `
+                    <li class="pb-2 border-b border-sand/60 last:border-0 last:pb-0 text-charcoal/85">${item}</li>
+                `).join('');
+                scheduleContainer.classList.remove('hidden');
+            } else {
+                scheduleList.innerHTML = '';
+                scheduleContainer.classList.add('hidden');
+            }
 
             const modal = document.getElementById('event-modal');
             modal.classList.remove('hidden');
@@ -961,25 +1079,34 @@
             if (remoteConfig) {
                 remoteConfig.forEach(r => {
                     if (!r.key) return;
-                    if (r.key.startsWith('img_') || r.key === 'phone') {
-                        if (r.value_en || r.value_mm) siteConfig[r.key] = r.value_en || r.value_mm;
-                    } else if (siteConfig[r.key] && typeof siteConfig[r.key] === 'object') {
-                        if (r.value_mm) siteConfig[r.key].mm = r.value_mm;
-                        if (r.value_en) siteConfig[r.key].en = r.value_en;
+                    const key = r.key === 'moto_message' ? 'moto' : r.key;
+                    if (key.startsWith('img_') || key === 'phone') {
+                        if (r.value_en || r.value_mm) siteConfig[key] = r.value_en || r.value_mm;
+                    } else if (siteConfig[key] && typeof siteConfig[key] === 'object') {
+                        if (r.value_mm) siteConfig[key].mm = r.value_mm;
+                        if (r.value_en) siteConfig[key].en = r.value_en;
                     }
                 });
             }
             const remoteSchedules = await fetchSheetCsv(SHEET_URLS.Schedules);
-            if (remoteSchedules && remoteSchedules.length) schedulesData = remoteSchedules;
+            if (remoteSchedules && remoteSchedules.length) {
+                schedulesData = remoteSchedules.map(normalizeScheduleRow).filter(s => s.title_mm || s.title_en);
+            }
 
             const remoteActivities = await fetchSheetCsv(SHEET_URLS.Activities);
-            if (remoteActivities && remoteActivities.length) activitiesData = remoteActivities;
+            if (remoteActivities && remoteActivities.length) {
+                activitiesData = remoteActivities.map(normalizeActivityRow).filter(a => a.title_mm || a.title_en);
+            }
 
             const remoteWorship = await fetchSheetCsv(SHEET_URLS.WorshipPrograms);
-            if (remoteWorship && remoteWorship.length) worshipProgramsData = remoteWorship;
+            if (remoteWorship && remoteWorship.length) {
+                worshipProgramsData = remoteWorship.map(normalizeWorshipRow).filter(w => w.title_mm || w.title_en);
+            }
 
             const remoteLeadership = await fetchSheetCsv(SHEET_URLS.Leadership);
-            if (remoteLeadership && remoteLeadership.length) membersData = remoteLeadership;
+            if (remoteLeadership && remoteLeadership.length) {
+                membersData = remoteLeadership.map(normalizeLeaderRow).filter(m => m.name_mm || m.name_en);
+            }
 
             setLanguage('mm'); // Default to Myanmar
 
